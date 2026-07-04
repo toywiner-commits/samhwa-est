@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>삼화부동산 매물장</title>
+<style>
+:root{
+  --paper:#F6F2EA;
+  --paper-deep:#EDE6D8;
+  --ink:#2B2724;
+  --ink-soft:#5B554C;
+  --line:#D8CFBE;
+  --navy:#1F3447;
+  --navy-deep:#16263350;
+  --seal:#A8341F;
+  --seal-soft:#C75A3A;
+  --gold:#B08D3E;
+  --ok:#3D6B4C;
+  --paper-card:#FCFAF4;
+  --font-ui:"Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;
+  --font-display:"Noto Serif KR","Nanum Myeongjo",serif;
+  --font-mono:"JetBrains Mono","Roboto Mono",monospace;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:var(--font-ui);
+  background:var(--paper);
+  color:var(--ink);
+  height:100vh;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ===== Layout shell ===== */
+#app{
+  display:grid;
+  grid-template-rows:auto auto 1fr auto;
+  height:100vh;
+}
+
+/* ===== Header ===== */
+header.topbar{
+  background:var(--navy);
+  color:var(--paper);
+  padding:14px 24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:3px solid var(--seal);
+}
+.brand{
+  display:flex;
+  align-items:baseline;
+  gap:12px;
+}
+.brand .seal{
+  width:34px;height:34px;
+  border:2px solid var(--seal-soft);
+  border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);
+  font-weight:700;
+  color:var(--seal-soft);
+  font-size:15px;
+  transform:rotate(-3deg);
+  flex-shrink:0;
+}
+.brand h1{
+  font-family:var(--font-display);
+  font-size:21px;
+  font-weight:700;
+  margin:0;
+  letter-spacing:0.5px;
+}
+.brand .sub{
+  font-size:12px;
+  color:#B9C4CC;
+  font-weight:400;
+}
+.topbar-right{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  font-size:12px;
+  color:#C7D0D6;
+}
+.stat-pill{
+  background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.15);
+  border-radius:20px;
+  padding:5px 14px;
+  display:flex;
+  gap:6px;
+  align-items:center;
+}
+.stat-pill b{color:#fff;font-family:var(--font-mono);font-weight:600;}
+#clock{font-family:var(--font-mono);font-size:12px;color:#9FB0BA;}
+
+/* ===== Toolbar ===== */
+.toolbar{
+  background:var(--paper-card);
+  border-bottom:1px solid var(--line);
+  padding:10px 24px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.tab-group{
+  display:flex;
+  gap:4px;
+  background:var(--paper-deep);
+  padding:4px;
+  border-radius:10px;
+}
+.tab-btn{
+  border:none;
+  background:transparent;
+  padding:8px 16px;
+  font-size:13px;
+  font-weight:600;
+  color:var(--ink-soft);
+  border-radius:7px;
+  cursor:pointer;
+  font-family:var(--font-ui);
+  transition:background .15s,color .15s;
+  white-space:nowrap;
+}
+.tab-btn:hover{background:rgba(0,0,0,0.04);}
+.tab-btn.active{
+  background:var(--navy);
+  color:#fff;
+}
+.tab-count{
+  font-family:var(--font-mono);
+  font-size:11px;
+  opacity:0.7;
+  margin-left:4px;
+}
+
+.toolbar-spacer{flex:1;}
+
+.search-box{
+  position:relative;
+  flex:1;
+  max-width:360px;
+  min-width:180px;
+}
+.search-box input{
+  width:100%;
+  padding:9px 14px 9px 36px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  font-size:13px;
+  background:#fff;
+  font-family:var(--font-ui);
+  color:var(--ink);
+}
+.search-box input:focus{outline:2px solid var(--navy);outline-offset:-1px;border-color:var(--navy);}
+.search-box svg{
+  position:absolute;left:11px;top:50%;transform:translateY(-50%);
+  width:15px;height:15px;color:var(--ink-soft);pointer-events:none;
+}
+
+.btn{
+  border:none;
+  border-radius:8px;
+  padding:9px 16px;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  font-family:var(--font-ui);
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+  transition:transform .08s, box-shadow .12s;
+}
+.btn:active{transform:translateY(1px);}
+.btn-primary{background:var(--seal);color:#fff;}
+.btn-primary:hover{background:var(--seal-soft);}
+.btn-ghost{background:transparent;color:var(--navy);border:1px solid var(--line);}
+.btn-ghost:hover{background:var(--paper-deep);}
+.btn-sm{padding:6px 11px;font-size:12px;}
+.btn-danger{background:transparent;color:var(--seal);border:1px solid var(--seal);}
+.btn-danger:hover{background:rgba(168,52,31,0.08);}
+
+select.filter-select{
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  font-size:13px;
+  background:#fff;
+  font-family:var(--font-ui);
+  color:var(--ink);
+}
+
+/* ===== Main area ===== */
+main{
+  overflow:hidden;
+  display:flex;
+  background:var(--paper);
+}
+
+.table-wrap{
+  flex:1;
+  overflow:auto;
+  padding:0 24px 16px;
+}
+
+table.data-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+  background:var(--paper-card);
+  box-shadow:0 1px 3px rgba(0,0,0,0.04);
+}
+table.data-table thead{
+  position:sticky;top:0;
+  background:var(--paper-deep);
+  z-index:5;
+}
+table.data-table th{
+  text-align:left;
+  padding:10px 12px;
+  font-weight:700;
+  color:var(--ink-soft);
+  border-bottom:2px solid var(--line);
+  font-size:12px;
+  letter-spacing:0.3px;
+  cursor:pointer;
+  user-select:none;
+  white-space:nowrap;
+}
+table.data-table th:hover{color:var(--navy);}
+table.data-table th .sort-arrow{font-size:10px;margin-left:3px;opacity:0.5;}
+table.data-table td{
+  padding:9px 12px;
+  border-bottom:1px solid var(--line);
+  color:var(--ink);
+  vertical-align:top;
+}
+table.data-table tbody tr{cursor:pointer;}
+table.data-table tbody tr:hover{background:#FBF4E6;}
+table.data-table tbody tr.selected{background:#F4E8D4;}
+.mono{font-family:var(--font-mono);}
+.cell-addr{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cell-note{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-soft);}
+.badge{
+  display:inline-block;
+  font-size:11px;
+  font-weight:700;
+  padding:2px 8px;
+  border-radius:10px;
+  font-family:var(--font-ui);
+}
+.badge-완료{background:#E3ECE4;color:var(--ok);}
+.badge-미{background:#F7E3DD;color:var(--seal);}
+.badge-보류{background:#EFE6CE;color:var(--gold);}
+.badge-default{background:var(--paper-deep);color:var(--ink-soft);}
+.type-chip{
+  font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;
+  display:inline-block;white-space:nowrap;
+}
+.type-sale{background:#E3E9EF;color:var(--navy);}
+.type-jeonse{background:#E9E3F0;color:#5B3E91;}
+.type-wolse{background:#F0E9D9;color:var(--gold);}
+.type-sanga{background:#E7EFE3;color:#4C7A3D;}
+.type-apt{background:#DCEAF0;color:#2A6D85;}
+.type-buyer{background:#F7E3DD;color:var(--seal);}
+.type-inquiry{background:#ECECEC;color:#666;}
+
+.empty-state{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:80px 20px;color:var(--ink-soft);text-align:center;gap:10px;
+}
+.empty-state svg{width:48px;height:48px;opacity:0.3;}
+
+/* ===== Detail / Edit panel ===== */
+.detail-panel{
+  width:420px;
+  background:var(--paper-card);
+  border-left:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  flex-shrink:0;
+}
+.detail-panel.hidden{display:none;}
+.detail-header{
+  padding:18px 20px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.detail-header h2{
+  font-family:var(--font-display);
+  font-size:17px;
+  margin:0;
+}
+.detail-close{
+  background:none;border:none;cursor:pointer;color:var(--ink-soft);
+  font-size:20px;line-height:1;padding:4px;
+}
+.detail-body{
+  flex:1;overflow-y:auto;padding:20px;
+}
+.field-group{margin-bottom:16px;}
+.field-group label{
+  display:block;font-size:11px;font-weight:700;color:var(--ink-soft);
+  margin-bottom:5px;text-transform:uppercase;letter-spacing:0.4px;
+}
+.field-group input,.field-group select,.field-group textarea{
+  width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:7px;
+  font-size:13px;font-family:var(--font-ui);background:#fff;color:var(--ink);
+}
+.field-group textarea{resize:vertical;min-height:60px;font-family:var(--font-ui);}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.detail-footer{
+  padding:16px 20px;border-top:1px solid var(--line);
+  display:flex;gap:10px;justify-content:flex-end;
+}
+
+/* ===== Modal ===== */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(20,15,10,0.45);
+  display:flex;align-items:center;justify-content:center;z-index:100;
+}
+.modal-overlay.hidden{display:none;}
+.modal-box{
+  background:var(--paper-card);border-radius:12px;width:520px;max-width:92vw;
+  max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3);
+}
+.modal-box-header{
+  padding:18px 22px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.modal-box-header h3{font-family:var(--font-display);font-size:17px;margin:0;}
+.modal-box-body{padding:22px;}
+.modal-box-footer{
+  padding:16px 22px;border-top:1px solid var(--line);
+  display:flex;gap:10px;justify-content:flex-end;
+}
+
+/* ===== Footer ===== */
+footer.statusbar{
+  background:var(--navy);
+  color:#9FB0BA;
+  padding:7px 24px;
+  font-size:11px;
+  display:flex;
+  justify-content:space-between;
+  font-family:var(--font-mono);
+}
+
+/* scrollbar */
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px;}
+::-webkit-scrollbar-thumb:hover{background:var(--gold);}
+
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  background:var(--navy);color:#fff;padding:12px 22px;border-radius:8px;
+  font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:200;
+  display:flex;align-items:center;gap:10px;
+  opacity:0;transition:opacity .2s, transform .2s;
+  pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-4px);}
+.toast.error{background:var(--seal);}
+
+.loading-overlay{
+  position:fixed;inset:0;background:var(--paper);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  z-index:500;
+}
+.loading-overlay .seal-spin{
+  width:56px;height:56px;border:3px solid var(--line);border-top-color:var(--seal);
+  border-radius:50%;animation:spin 0.9s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-overlay p{color:var(--ink-soft);font-size:13px;font-family:var(--font-ui);}
+.loading-overlay.hidden{display:none;}
+
+.kbd{
+  font-family:var(--font-mono);font-size:10px;background:rgba(255,255,255,0.1);
+  padding:2px 6px;border-radius:4px;
+}
+
+@media (max-width:900px){
+  .detail-panel{position:fixed;right:0;top:0;bottom:0;width:100%;max-width:420px;z-index:50;box-shadow:-8px 0 24px rgba(0,0,0,0.15);}
+}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="seal-spin"></div>
+  <p id="loadingText">매물 데이터를 불러오는 중입니다...</p>
+</div>
+
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="seal">三和</div>
+      <div>
+        <h1>삼화부동산 매물장</h1>
+        <div class="sub">매물 · 손님 · 문의 통합 관리</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="stat-pill">전체 <b id="statTotal">0</b>건</div>
+      <div id="clock"></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="tab-group" id="tabGroup"></div>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" id="searchInput" placeholder="주소, 연락처, 비고로 검색...">
+    </div>
+    <select class="filter-select" id="statusFilter">
+      <option value="">전체 상태</option>
+    </select>
+    <select class="filter-select" id="regionFilter">
+      <option value="">전체 지역</option>
+    </select>
+    <div class="toolbar-spacer"></div>
+    <button class="btn btn-ghost btn-sm" id="exportBtn">내보내기</button>
+    <button class="btn btn-primary" id="addBtn">+ 새 매물 등록</button>
+  </div>
+
+  <main>
+    <div class="table-wrap">
+      <table class="data-table" id="dataTable">
+        <thead><tr id="tableHeadRow"></tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>
+        <div>조건에 맞는 매물이 없습니다.</div>
+      </div>
+    </div>
+
+    <aside class="detail-panel hidden" id="detailPanel">
+      <div class="detail-header">
+        <h2 id="detailTitle">매물 상세</h2>
+        <button class="detail-close" id="detailClose">&times;</button>
+      </div>
+      <div class="detail-body" id="detailBody"></div>
+      <div class="detail-footer" id="detailFooter"></div>
+    </aside>
+  </main>
+
+  <footer class="statusbar">
+    <span id="footLeft">삼화부동산 매물장 · 오프라인 저장(IndexedDB)</span>
+    <span id="footRight"><span class="kbd">Esc</span> 닫기 · <span class="kbd">Enter</span> 저장</span>
+  </footer>
+</div>
+
+<div class="modal-overlay hidden" id="confirmModal">
+  <div class="modal-box" style="width:380px;">
+    <div class="modal-box-header"><h3 id="confirmTitle">확인</h3></div>
+    <div class="modal-box-body"><p id="confirmMsg" style="margin:0;color:var(--ink-soft);font-size:13px;line-height:1.6;"></p></div>
+    <div class="modal-box-footer">
+      <button class="btn btn-ghost" id="confirmCancel">취소</button>
+      <button class="btn btn-danger" id="confirmOk">삭제</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="properties_data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
